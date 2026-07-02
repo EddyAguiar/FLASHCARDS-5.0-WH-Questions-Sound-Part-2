@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Flashcards • Wh-Questions & How (A2–C2)</title>
+    <style>
+        :root {
+            --agenda: #4f7df3;
+            --diary: #10b981;
+            --schedule: #f59e0b;
+            --timetable: #8b5cf6;
+            --comparison: #ef4444;
+            --practice: #7B1FA2;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8fafc;
+            padding: 16px;
+            max-width: 1200px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+        h1 {
+            font-size: 1.8rem;
+            color: #0f172a;
+            text-align: center;
+            margin-bottom: 0.25rem;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #475569;
+            margin-bottom: 20px;
+            font-style: italic;
+            font-size: 0.95rem;
+        }
+        .categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 24px;
+            justify-content: center;
+        }
+        .category-btn {
+            padding: 6px 16px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+        .category-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .agenda-btn { background-color: var(--agenda); color: white; }
+        .diary-btn { background-color: var(--diary); color: white; }
+        .schedule-btn { background-color: var(--schedule); color: white; }
+        .timetable-btn { background-color: var(--timetable); color: white; }
+        .comparison-btn { background-color: var(--comparison); color: white; }
+        .practice-btn { background-color: var(--practice); color: white; }
+        
+        .flashcards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 20px;
+        }
+        .flashcard {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            padding: 18px;
+            cursor: pointer;
+            transition: all 0.25s;
+            border-left: 6px solid;
+            position: relative;
+        }
+        .flashcard:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px rgba(0,0,0,0.1);
+        }
+        .flashcard.agenda { border-color: var(--agenda); }
+        .flashcard.diary { border-color: var(--diary); }
+        .flashcard.schedule { border-color: var(--schedule); }
+        .flashcard.timetable { border-color: var(--timetable); }
+        .flashcard.comparison { border-color: var(--comparison); }
+        .flashcard.practice { border-color: var(--practice); }
+        
+        .flashcard-header {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            pointer-events: none;
+        }
+        .flashcard-header .emoji { font-size: 1.4rem; }
+        .content { display: none; }
+        .content.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .question {
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 14px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            pointer-events: none;
+        }
+        .answer, .explanation, .examples, .tip, .structure {
+            padding: 12px;
+            border-radius: 12px;
+            margin: 10px 0;
+            pointer-events: none;
+        }
+        .answer { background: #e0f2fe; border-left: 3px solid var(--agenda); }
+        .explanation { background: #dcfce7; border-left: 3px solid var(--diary); }
+        .examples { background: #fff3e0; border-left: 3px solid var(--schedule); }
+        .tip { background: #fff1cf; border-left: 3px solid #f4b942; }
+        .structure { background: #e6f0ff; border-left: 3px solid #4caf50; font-family: monospace; }
+        .practice-content { background: #f9eefc; padding: 12px; border-radius: 12px; margin: 10px 0; border-left: 3px solid var(--practice); }
+        
+        .example-item {
+            margin-bottom: 8px;
+            padding: 6px 6px 6px 20px;
+            position: relative;
+            background: #fafafa;
+            border-radius: 8px;
+        }
+        .example-item:before { content: "→"; position: absolute; left: 4px; color: #4b5563; }
+        .example-item .example-text {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+        .example-item .example-en { font-weight: 500; }
+        .example-item .example-pt { color: #475569; font-size: 0.9rem; }
+        
+        .practice-item {
+            margin-bottom: 16px;
+            padding: 12px;
+            background: #ffffffcc;
+            border-radius: 16px;
+            border-left: 3px solid var(--practice);
+        }
+        .practice-question { font-weight: 700; color: #7B1FA2; margin-bottom: 8px; }
+        .quiz-options {
+            list-style: none;
+            padding-left: 0;
+            margin: 6px 0;
+        }
+        .quiz-options li {
+            background: #f8fafc;
+            margin: 5px 0;
+            padding: 8px 14px;
+            border-radius: 30px;
+            cursor: pointer;
+            border: 1px solid #e2e8f0;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+        .quiz-options li:hover {
+            background: #e2e8f0;
+            transform: translateX(3px);
+        }
+        .correct { background: #c8f0d1 !important; border-color: #2c7a2c !important; }
+        .incorrect { background: #fcd0cf !important; border-color: #c53030 !important; }
+        .practice-answer {
+            background: #f0f4ff;
+            padding: 8px 12px;
+            border-radius: 14px;
+            margin-top: 8px;
+            display: none;
+            font-size: 0.9rem;
+        }
+        .practice-answer.active { display: block; }
+        
+        .audio-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 6px 0 4px;
+            pointer-events: auto;
+            position: relative;
+            z-index: 5;
+        }
+        .audio-btn {
+            background: #eef2f6;
+            border: none;
+            border-radius: 30px;
+            padding: 3px 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #1f2a44;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            pointer-events: auto;
+            position: relative;
+            z-index: 10;
+        }
+        .audio-btn:hover { background: #d0d9e6; }
+        .audio-btn.playing { background: #4f7df3; color: white; }
+        .audio-btn.playing::after {
+            content: " ▶";
+            font-size: 0.7rem;
+        }
+        .shadowing-text {
+            background: #f0f7ff;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border-left: 3px solid #4f7df3;
+            margin: 6px 0;
+            font-style: italic;
+        }
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 8px 0;
+        }
+        .comparison-grid .comp-item {
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+        .comparison-grid .comp-item strong {
+            display: block;
+            color: #0f172a;
+            font-size: 1rem;
+        }
+        .comparison-grid .comp-item .comp-desc {
+            font-size: 0.85rem;
+            color: #475569;
+            margin-top: 4px;
+        }
+        .hidden { display: none; }
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #777;
+            padding: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+        footer a { color: #1d4b8f; text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+        .practice-section-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--practice);
+            margin: 12px 0 8px;
+            padding: 6px 12px;
+            background: #f3e8f7;
+            border-radius: 30px;
+            display: inline-block;
+        }
+        @media (max-width: 640px) {
+            body { padding: 12px; }
+            .flashcards-container { grid-template-columns: 1fr; }
+            .category-btn { padding: 5px 12px; font-size: 0.8rem; }
+            h1 { font-size: 1.5rem; }
+            .comparison-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <h1>❓ Wh-Questions & How (A2–C2)</h1>
+    <div class="subtitle">🔊 Clique nos cards para explorar · Áudio American & British</div>
+    
+    <div class="categories">
+        <button class="category-btn agenda-btn" onclick="filterCards('agenda')">❓ Wh-Questions</button>
+        <button class="category-btn diary-btn" onclick="filterCards('diary')">🙏 Formas Polidas</button>
+        <button class="category-btn schedule-btn" onclick="filterCards('schedule')">📐 Estrutura</button>
+        <button class="category-btn comparison-btn" onclick="filterCards('comparison')">⚖️ Comparações</button>
+        <button class="category-btn practice-btn" onclick="filterCards('practice')">📝 Prática</button>
+        <button class="category-btn" onclick="filterCards('all')" style="background: #2d3748; color: white;">📚 Todos</button>
+    </div>
+    
+    <div class="flashcards-container" id="flashcardContainer"></div>
+    
+    <footer>
+        Inglês Profissional • Preparação para Exames • Cambridge • IELTS • TOEFL • Duolingo English Test (DET)<br>
+        <span class="copyright">© English VClass • Edson D'Aguiar</span>
+        • Agende Aulas <a href="https://wa.me/5541991725009" target="_blank">• VClass English •</a>
+    </footer>
+    
+    <script>
+        // ===== DADOS DOS FLASHCARDS (WH-QUESTIONS COMPLETOS) =====
+        const flashcardData = [
+            { id: 'agenda', emoji: '👤', title: 'WHO',
+              borderClass: 'agenda',
+              question: 'O que "WHO" pergunta?',
+              answer: '<strong>WHO</strong> pergunta sobre uma PESSOA ou PESSOAS. Usado para identificar alguém ou seu papel.',
+              explanation: '✅ Estrutura: Who + verbo auxiliar + sujeito + verbo principal? Exceção: quando "who" é o sujeito, NÃO se usa auxiliar.',
+              examples: [
+                  { en: 'Who is your favorite teacher?', pt: 'Quem é seu professor favorito?' },
+                  { en: 'Who did you invite to the party?', pt: 'Quem você convidou para a festa?' },
+                  { en: 'Who lives in that house?', pt: 'Quem mora naquela casa?' },
+                  { en: 'Who called you yesterday?', pt: 'Quem te ligou ontem?' }
+              ],
+              tip: '💡 Quando "who" é o sujeito, não precisa de auxiliar: Who called you? (Quem te ligou?)' },
+            { id: 'diary', emoji: '💬', title: 'WHAT',
+              borderClass: 'diary',
+              question: 'O que "WHAT" pergunta?',
+              answer: '<strong>WHAT</strong> pergunta sobre COISAS, OBJETOS, AÇÕES ou INFORMAÇÕES.',
+              explanation: '✅ Usado para perguntar sobre algo específico ou geral. Pode ser usado com substantivos: What color? What size?',
+              examples: [
+                  { en: 'What is your favorite movie?', pt: 'Qual é seu filme favorito?' },
+                  { en: 'What are you doing right now?', pt: 'O que você está fazendo agora?' },
+                  { en: 'What time does the meeting start?', pt: 'Que horas começa a reunião?' },
+                  { en: 'What did she say?', pt: 'O que ela disse?' }
+              ],
+              tip: '🧩 "What" pode ser usado com substantivos: What color? What size?' },
+            { id: 'schedule', emoji: '📍', title: 'WHERE',
+              borderClass: 'schedule',
+              question: 'O que "WHERE" pergunta?',
+              answer: '<strong>WHERE</strong> pergunta sobre um LUGAR ou LOCALIZAÇÃO.',
+              explanation: '✅ Usado para perguntar onde algo ou alguém está ou acontece.',
+              examples: [
+                  { en: 'Where do you live?', pt: 'Onde você mora?' },
+                  { en: 'Where is the nearest supermarket?', pt: 'Onde fica o supermercado mais próximo?' },
+                  { en: 'Where did you grow up?', pt: 'Onde você cresceu?' },
+                  { en: 'Where are my keys?', pt: 'Onde estão minhas chaves?' }
+              ],
+              tip: '📍 "Where" é sempre sobre lugar. Para direções, use "How do I get to...?"' },
+            { id: 'timetable', emoji: '⏰', title: 'WHEN',
+              borderClass: 'timetable',
+              question: 'O que "WHEN" pergunta?',
+              answer: '<strong>WHEN</strong> pergunta sobre TEMPO, DATA ou MOMENTO.',
+              explanation: '✅ Usado para perguntar quando algo acontece ou aconteceu.',
+              examples: [
+                  { en: 'When does the train leave?', pt: 'Quando o trem parte?' },
+                  { en: 'When were you born?', pt: 'Quando você nasceu?' },
+                  { en: 'When will you arrive?', pt: 'Quando você vai chegar?' },
+                  { en: 'When is the party?', pt: 'Quando é a festa?' }
+              ],
+              tip: '⏰ Para horas específicas, use "What time": What time is it?' },
+            { id: 'agenda', emoji: '🤔', title: 'WHY',
+              borderClass: 'agenda',
+              question: 'O que "WHY" pergunta?',
+              answer: '<strong>WHY</strong> pergunta por uma RAZÃO ou EXPLICAÇÃO.',
+              explanation: '✅ A resposta para "why" geralmente usa "because" (porque).',
+              examples: [
+                  { en: 'Why are you late?', pt: 'Por que você está atrasado?' },
+                  { en: 'Why did she leave?', pt: 'Por que ela foi embora?' },
+                  { en: 'Why is the sky blue?', pt: 'Por que o céu é azul?' },
+                  { en: 'Why do you study English?', pt: 'Por que você estuda inglês?' }
+              ],
+              tip: '💡 "Why" pede uma justificativa. A resposta pode ser "Because..."' },
+            { id: 'diary', emoji: '⚙️', title: 'HOW',
+              borderClass: 'diary',
+              question: 'O que "HOW" pergunta?',
+              answer: '<strong>HOW</strong> pergunta sobre MANEIRA, MODO ou PROCESSO. Também usado com adjetivos e advérbios.',
+              explanation: '✅ Pode perguntar sobre forma, idade, frequência, quantidade, distância, etc.',
+              examples: [
+                  { en: 'How do you make pasta?', pt: 'Como você faz massa?' },
+                  { en: 'How old is your brother?', pt: 'Quantos anos tem seu irmão?' },
+                  { en: 'How often do you exercise?', pt: 'Com que frequência você se exercita?' },
+                  { en: 'How much does this cost?', pt: 'Quanto custa isso?' },
+                  { en: 'How far is the station?', pt: 'A que distância fica a estação?' }
+              ],
+              tip: '🧩 "How" se combina: How much (quantidade incontável), How many (contável), How long (duração), How far (distância), How often (frequência).' },
+            { id: 'schedule', emoji: '🤷', title: 'WHICH',
+              borderClass: 'schedule',
+              question: 'O que "WHICH" pergunta?',
+              answer: '<strong>WHICH</strong> pergunta sobre uma ESCOLHA ou SELEÇÃO entre opções limitadas.',
+              explanation: '✅ Usado quando há um número limitado de opções conhecidas.',
+              examples: [
+                  { en: 'Which color do you prefer?', pt: 'Qual cor você prefere?' },
+                  { en: 'Which is your car?', pt: 'Qual é o seu carro?' },
+                  { en: 'Which book did you buy?', pt: 'Qual livro você comprou?' },
+                  { en: 'Which of these is yours?', pt: 'Qual destes é seu?' }
+              ],
+              tip: '🔍 Use "which" para escolhas específicas, "what" para perguntas mais abertas.' },
+            { id: 'timetable', emoji: '🧐', title: 'WHOSE',
+              borderClass: 'timetable',
+              question: 'O que "WHOSE" pergunta?',
+              answer: '<strong>WHOSE</strong> pergunta sobre POSSE ou PROPRIEDADE (de quem é algo).',
+              explanation: '✅ Sempre seguido por um substantivo: Whose book? Whose car?',
+              examples: [
+                  { en: 'Whose bag is this?', pt: 'De quem é esta bolsa?' },
+                  { en: 'Whose keys are these?', pt: 'De quem são estas chaves?' },
+                  { en: 'Whose turn is it?', pt: 'De quem é a vez?' },
+                  { en: 'Whose idea was that?', pt: 'De quem foi aquela ideia?' }
+              ],
+              tip: '📌 "Whose" NÃO é o mesmo que "who\'s" (who is / who has).' },
+            { id: 'agenda', emoji: '🧠', title: 'WHOM (formal)',
+              borderClass: 'agenda',
+              question: 'O que "WHOM" pergunta?',
+              answer: '<strong>WHOM</strong> é a forma formal de "who" quando se refere ao OBJETO da ação (não ao sujeito).',
+              explanation: '✅ Usado em contextos muito formais ou escritos. Na fala cotidiana, "who" é mais comum.',
+              examples: [
+                  { en: 'Whom did you see? (formal)', pt: 'Quem você viu? (formal)' },
+                  { en: 'To whom should I address the letter?', pt: 'A quem devo endereçar a carta?' },
+                  { en: 'Whom are you going with? (formal)', pt: 'Com quem você vai? (formal)' },
+                  { en: 'With whom did you speak?', pt: 'Com quem você falou?' }
+              ],
+              tip: '📖 "Whom" é usado após preposições: To whom, With whom, For whom. Na fala informal, use "who".' },
+            { id: 'diary', emoji: '🕵️', title: 'WHATEVER / WHENEVER / WHEREVER',
+              borderClass: 'diary',
+              question: 'O que significam WHATEVER, WHENEVER e WHEREVER?',
+              answer: '<strong>WHATEVER</strong> = qualquer coisa; <strong>WHENEVER</strong> = sempre que / qualquer hora; <strong>WHEREVER</strong> = onde quer que / qualquer lugar.',
+              explanation: '✅ Expressões que indicam indefinição ou "qualquer".',
+              examples: [
+                  { en: 'Whatever you say, I agree.', pt: 'O que quer que você diga, eu concordo.' },
+                  { en: 'Come whenever you want.', pt: 'Venha quando quiser.' },
+                  { en: 'Sit wherever you like.', pt: 'Sente-se onde quiser.' }
+              ],
+              tip: '🧩 "Whatever" também pode ser usado como interjeição: "Whatever!" = "Tanto faz!"' }
+        ];
+
+        // ===== DADOS DE COMPARAÇÃO =====
+        const comparisonData = [
+            { title: '📐 Fórmula Padrão',
+              question: 'Qual é a estrutura padrão para perguntas Wh-?',
+              comparisons: [
+                  { term: 'Fórmula', desc: 'Question Word + Auxiliar + Sujeito + Verbo Principal?' },
+                  { term: 'Exceção', desc: 'Quando a question word é o SUJEITO, NÃO se usa auxiliar.' }
+              ],
+              examples: [
+                  { en: 'Where did you go?', pt: 'Onde você foi?' },
+                  { en: 'Who called you? (who = sujeito)', pt: 'Quem te ligou?' }
+              ],
+              tip: '📌 Lembre-se: Sujeito = quem faz a ação. Se a pergunta é sobre o sujeito, não use "do/does/did".' },
+            { title: '🙏 Formas Polidas',
+              question: 'Como perguntar informações de forma educada?',
+              comparisons: [
+                  { term: 'Uso', desc: 'Em contextos formais ou com desconhecidos, use frases introdutórias.' },
+                  { term: 'Estrutura', desc: 'A ordem das palavras muda: "Could you tell me where the station is?"' }
+              ],
+              examples: [
+                  { en: 'Could you tell me where the station is?', pt: 'Você poderia me dizer onde fica a estação?' },
+                  { en: 'Do you know who is in charge?', pt: 'Você sabe quem está no comando?' },
+                  { en: 'Would you mind telling me why you chose this career?', pt: 'Você se importaria de me dizer por que escolheu esta carreira?' },
+                  { en: 'I was wondering if you could help me.', pt: 'Eu estava me perguntando se você poderia me ajudar.' }
+              ],
+              tip: '⚠️ Na forma polida, a pergunta fica na ordem de frase afirmativa: "where the station IS" (não "where IS the station").' },
+            { title: '⚖️ WHAT x WHICH',
+              question: 'Qual a diferença entre "what" e "which"?',
+              comparisons: [
+                  { term: 'WHAT', desc: 'Pergunta aberta, sem opções limitadas. Ex: What is your favorite color?' },
+                  { term: 'WHICH', desc: 'Pergunta com opções limitadas ou conhecidas. Ex: Which color do you prefer, red or blue?' }
+              ],
+              examples: [
+                  { en: 'What is your favorite movie?', pt: 'Qual é seu filme favorito? (aberto)' },
+                  { en: 'Which movie should we watch, this or that?', pt: 'Qual filme devemos assistir, este ou aquele? (opções)' }
+              ],
+              tip: '🔍 Use "what" para perguntas gerais e "which" para escolhas específicas.' },
+            { title: '🧐 WHO x WHOM',
+              question: 'Qual a diferença entre "who" e "whom"?',
+              comparisons: [
+                  { term: 'WHO', desc: 'Usado para o SUJEITO da ação (quem faz). Ex: Who called you?' },
+                  { term: 'WHOM', desc: 'Usado para o OBJETO da ação (quem recebe). Ex: Whom did you call? (formal)' }
+              ],
+              examples: [
+                  { en: 'Who lives here? (sujeito)', pt: 'Quem mora aqui?' },
+                  { en: 'To whom did you give the book? (objeto)', pt: 'Para quem você deu o livro?' }
+              ],
+              tip: '📖 Na dúvida, use "who" – "whom" é formal e raro na fala cotidiana.' }
+        ];
+
+        // ===== PRÁTICA: 10 SEÇÕES COMPLETAS =====
+        const practiceSections = [
+            { title: '🔍 Identificação (Grammar/Vocabulary)',
+              items: [
+                  { q: '1. ______ is your best friend? (pessoa)', options: ['Who', 'What', 'Where'], answer: 'Who' },
+                  { q: '2. ______ time does the movie start? (hora)', options: ['What', 'When', 'Where'], answer: 'What' },
+                  { q: '3. ______ do you live? (lugar)', options: ['Where', 'What', 'Why'], answer: 'Where' },
+                  { q: '4. ______ are you crying? (razão)', options: ['Why', 'When', 'How'], answer: 'Why' },
+                  { q: '5. ______ do you spell your name? (modo)', options: ['How', 'What', 'Where'], answer: 'How' },
+                  { q: '6. ______ bag is this? (posse)', options: ['Whose', 'Who', 'Which'], answer: 'Whose' }
+              ] },
+            { title: '🔄 Transformação (Sentence structure)',
+              items: [
+                  { q: '1. Faça uma pergunta com "who": "John called me."', options: ['Who called you?', 'Who did call you?', 'Whom called you?'], answer: 'Who called you?' },
+                  { q: '2. Faça uma pergunta com "where": "I live in London."', options: ['Where do you live?', 'Where you live?', 'Where live you?'], answer: 'Where do you live?' },
+                  { q: '3. Faça uma pergunta com "when": "The meeting starts at 3 PM."', options: ['When does the meeting start?', 'When starts the meeting?', 'When the meeting starts?'], answer: 'When does the meeting start?' },
+                  { q: '4. Faça uma pergunta com "why": "She left because she was tired."', options: ['Why did she leave?', 'Why she left?', 'Why left she?'], answer: 'Why did she leave?' },
+                  { q: '5. Faça uma pergunta com "how": "She drives carefully."', options: ['How does she drive?', 'How she drives?', 'How drives she?'], answer: 'How does she drive?' },
+                  { q: '6. Faça uma pergunta com "which": "I prefer the blue one."', options: ['Which one do you prefer?', 'Which you prefer?', 'Which do you prefer one?'], answer: 'Which one do you prefer?' }
+              ] },
+            { title: '🔗 Conectores (Cohesion)',
+              items: [
+                  { q: '1. Complete: "I don\'t know ______ he lives."', options: ['where', 'what', 'who'], answer: 'where' },
+                  { q: '2. Complete: "She asked me ______ I was late."', options: ['why', 'where', 'when'], answer: 'why' },
+                  { q: '3. Complete: "Tell me ______ you did."', options: ['what', 'who', 'where'], answer: 'what' },
+                  { q: '4. Complete: "I wonder ______ car is this."', options: ['whose', 'who', 'which'], answer: 'whose' },
+                  { q: '5. Complete: "I remember ______ we met."', options: ['when', 'where', 'why'], answer: 'when' },
+                  { q: '6. Complete: "He knows ______ to do it."', options: ['how', 'what', 'where'], answer: 'how' }
+              ] },
+            { title: '🎤 Shadowing (Pronunciation & Rhythm)',
+              items: [
+                  { q: '1. Repita em voz alta:', options: ['Where do you live?', 'What do you live?', 'How do you live?'], answer: 'Where do you live?', isShadowing: true },
+                  { q: '2. Repita em voz alta:', options: ['What time does the meeting start?', 'When does the meeting start?', 'Why does the meeting start?'], answer: 'What time does the meeting start?', isShadowing: true },
+                  { q: '3. Repita em voz alta:', options: ['Why are you late?', 'Where are you late?', 'When are you late?'], answer: 'Why are you late?', isShadowing: true },
+                  { q: '4. Repita em voz alta:', options: ['How do you make pasta?', 'What do you make pasta?', 'Where do you make pasta?'], answer: 'How do you make pasta?', isShadowing: true },
+                  { q: '5. Repita em voz alta:', options: ['Could you tell me where the station is?', 'Could you tell me what the station is?', 'Could you tell me why the station is?'], answer: 'Could you tell me where the station is?', isShadowing: true },
+                  { q: '6. Repita em voz alta:', options: ['Who is your favorite teacher?', 'What is your favorite teacher?', 'Where is your favorite teacher?'], answer: 'Who is your favorite teacher?', isShadowing: true }
+              ] },
+            { title: '🔄 Paráfrase Contextual (Vocabulary flexibility)',
+              items: [
+                  { q: '1. Parafraseie: "Where is the bathroom?" (polido)', options: ['Could you tell me where the bathroom is?', 'Bathroom where?', 'Where bathroom is?'], answer: 'Could you tell me where the bathroom is?' },
+                  { q: '2. Parafraseie: "Why did you do that?" (polido)', options: ['Would you mind telling me why you did that?', 'Why you did that?', 'Tell me why did that?'], answer: 'Would you mind telling me why you did that?' },
+                  { q: '3. Parafraseie: "How do I get to the station?" (polido)', options: ['I was wondering if you could tell me how to get to the station.', 'How get station?', 'Tell me how get station?'], answer: 'I was wondering if you could tell me how to get to the station.' },
+                  { q: '4. Parafraseie: "Who is in charge?" (polido)', options: ['Do you know who is in charge?', 'Who in charge?', 'Know who in charge?'], answer: 'Do you know who is in charge?' },
+                  { q: '5. Parafraseie: "What time does it start?" (polido)', options: ['Could you tell me what time it starts?', 'What time starts?', 'Tell me what time starts?'], answer: 'Could you tell me what time it starts?' },
+                  { q: '6. Parafraseie: "When is the meeting?" (polido)', options: ['Do you know when the meeting is?', 'When is meeting?', 'Know when meeting is?'], answer: 'Do you know when the meeting is?' }
+              ] },
+            { title: '❓ Quiz - Múltipla Escolha (Retention check)',
+              items: [
+                  { q: '1. Which question word asks about a person?', options: ['Who', 'What', 'Where'], answer: 'Who' },
+                  { q: '2. Which question asks for a reason?', options: ['Why', 'When', 'How'], answer: 'Why' },
+                  { q: '3. Complete: "______ do you like better: coffee or tea?"', options: ['Which', 'What', 'Who'], answer: 'Which' },
+                  { q: '4. What\'s wrong with "Where you went last night?"', options: ['Missing auxiliary "did"', 'Missing "to"', 'It\'s correct'], answer: 'Missing auxiliary "did"' },
+                  { q: '5. Which is the most polite way to ask for information?', options: ['Could you tell me where the station is?', 'Where is the station?', 'Station where?'], answer: 'Could you tell me where the station is?' },
+                  { q: '6. "Whose" is used to ask about:', options: ['Possession', 'Person', 'Place'], answer: 'Possession' }
+              ] },
+            { title: '💬 Diálogo Situacional (Real-world application)',
+              items: [
+                  { q: '1. A: "______ are you going?" B: "To the supermarket."', options: ['Where', 'What', 'When'], answer: 'Where' },
+                  { q: '2. A: "______ is that woman?" B: "She\'s my aunt."', options: ['Who', 'What', 'Which'], answer: 'Who' },
+                  { q: '3. A: "______ did you call me?" B: "To ask for help."', options: ['Why', 'When', 'How'], answer: 'Why' },
+                  { q: '4. A: "______ do you go to the gym?" B: "Three times a week."', options: ['How often', 'How much', 'How long'], answer: 'How often' },
+                  { q: '5. A: "______ book is this?" B: "It\'s mine."', options: ['Whose', 'What', 'Which'], answer: 'Whose' },
+                  { q: '6. A: "______ do you prefer, pizza or pasta?" B: "Pizza."', options: ['Which', 'What', 'Who'], answer: 'Which' }
+              ] },
+            { title: '💬 Expressões & Gírias (Cultural immersion)',
+              items: [
+                  { q: '1. "What\'s up?" significa:', options: ['O que está acontecendo? / E aí?', 'O que está em cima?', 'O que é isso?'], answer: 'O que está acontecendo? / E aí?' },
+                  { q: '2. "How come?" significa:', options: ['Por quê? (informal)', 'Como vir?', 'Quando?'], answer: 'Por quê? (informal)' },
+                  { q: '3. "What\'s the catch?" significa:', options: ['Qual é o problema? / Qual é a pegadinha?', 'O que pegar?', 'Onde está?'], answer: 'Qual é o problema? / Qual é a pegadinha?' },
+                  { q: '4. "Where are you coming from?" (figurativo) significa:', options: ['Qual é sua perspectiva? / De onde você vem?', 'De onde você está vindo?', 'Para onde vai?'], answer: 'Qual é sua perspectiva? / De onde você vem?' },
+                  { q: '5. "Who knows?" significa:', options: ['Quem sabe? / Não sei', 'Quem conhece?', 'Sabe quem?'], answer: 'Quem sabe? / Não sei' },
+                  { q: '6. "How about...?" significa:', options: ['Que tal...? / E quanto a...?', 'Como sobre?', 'Onde está?'], answer: 'Que tal...? / E quanto a...?' }
+              ] },
+            { title: '🌐 Tradução / Retrotradução (Precision)',
+              items: [
+                  { q: '1. "Onde você mora?"', options: ['Where do you live?', 'Where you live?', 'Where live you?'], answer: 'Where do you live?' },
+                  { q: '2. "Com quem você foi?" (formal)', options: ['With whom did you go?', 'Who you went with?', 'With who you went?'], answer: 'With whom did you go?' },
+                  { q: '3. "Por que você está estudando?"', options: ['Why are you studying?', 'Why you studying?', 'Why you are studying?'], answer: 'Why are you studying?' },
+                  { q: '4. "Qual é o seu livro favorito?"', options: ['What is your favorite book?', 'Which is your favorite book?', 'Who is your favorite book?'], answer: 'What is your favorite book?' },
+                  { q: '5. "De quem é este carro?"', options: ['Whose car is this?', 'Who car is this?', 'Which car is this?'], answer: 'Whose car is this?' },
+                  { q: '6. "Como você faz isso?"', options: ['How do you do that?', 'What do you do that?', 'How you do that?'], answer: 'How do you do that?' }
+              ] },
+            { title: '📝 Resposta Livre (Escrita)',
+              items: [
+                  { q: '1. Escreva uma pergunta para a resposta: "I live in New York."', options: ['Where do you live?', 'What do you live?', 'How do you live?'], answer: 'Where do you live?' },
+                  { q: '2. Escreva uma pergunta para a resposta: "She left because she was sick."', options: ['Why did she leave?', 'When did she leave?', 'Where did she leave?'], answer: 'Why did she leave?' },
+                  { q: '3. Escreva uma pergunta para a resposta: "I\'m reading a book."', options: ['What are you reading?', 'Why are you reading?', 'Where are you reading?'], answer: 'What are you reading?' },
+                  { q: '4. Escreva uma pergunta para a resposta: "The meeting is at 3 PM."', options: ['What time is the meeting?', 'Where is the meeting?', 'Why is the meeting?'], answer: 'What time is the meeting?' },
+                  { q: '5. Escreva uma pergunta para a resposta: "This is my mother\'s bag."', options: ['Whose bag is this?', 'What bag is this?', 'Which bag is this?'], answer: 'Whose bag is this?' },
+                  { q: '6. Escreva uma pergunta para a resposta: "I go to the gym twice a week."', options: ['How often do you go to the gym?', 'When do you go to the gym?', 'Where do you go to the gym?'], answer: 'How often do you go to the gym?' }
+              ] },
+            { title: '🎯 Entrevista / Role-play',
+              items: [
+                  { q: '1. Pergunte sobre a profissão de alguém.', options: ['What do you do?', 'Who do you do?', 'Where do you do?'], answer: 'What do you do?' },
+                  { q: '2. Pergunte sobre o local de nascimento de alguém.', options: ['Where were you born?', 'When were you born?', 'Why were you born?'], answer: 'Where were you born?' },
+                  { q: '3. Pergunte sobre o hobby favorito de alguém.', options: ['What is your favorite hobby?', 'Who is your favorite hobby?', 'Where is your favorite hobby?'], answer: 'What is your favorite hobby?' },
+                  { q: '4. Pergunte sobre a opinião de alguém sobre um filme.', options: ['What do you think about the movie?', 'Who do you think about the movie?', 'Where do you think about the movie?'], answer: 'What do you think about the movie?' },
+                  { q: '5. Pergunte sobre a frequência de uma atividade.', options: ['How often do you exercise?', 'When do you exercise?', 'Where do you exercise?'], answer: 'How often do you exercise?' },
+                  { q: '6. Pergunte sobre a distância até um lugar.', options: ['How far is the station?', 'How long is the station?', 'How much is the station?'], answer: 'How far is the station?' }
+              ] }
+        ];
+
+        // ===== FUNÇÕES DE RENDERIZAÇÃO =====
+        function renderFlashcards() {
+            const container = document.getElementById('flashcardContainer');
+            let html = '';
+
+            // Flashcards principais
+            flashcardData.forEach(card => {
+                let examplesHtml = card.examples.map(ex => `
+                    <div class="example-item">
+                        <div class="example-text">
+                            <span class="example-en">${ex.en}</span>
+                            <span class="example-pt">→ ${ex.pt}</span>
+                        </div>
+                        <div class="audio-row">
+                            <button class="audio-btn" data-phrase="${ex.en}" data-accent="us">🇺🇸 US</button>
+                            <button class="audio-btn" data-phrase="${ex.en}" data-accent="uk">🇬🇧 UK</button>
+                        </div>
+                    </div>
+                `).join('');
+
+                html += `
+                    <div class="flashcard ${card.borderClass}" onclick="revealContent(this)">
+                        <div class="flashcard-header"><span class="emoji">${card.emoji}</span> ${card.title}</div>
+                        <div class="content">
+                            <div class="question">${card.question}</div>
+                            <div class="content">
+                                <div class="answer">${card.answer}</div>
+                                <div class="content">
+                                    <div class="explanation">${card.explanation}</div>
+                                    <div class="content">
+                                        <div class="examples"><p><strong>Exemplos:</strong></p>${examplesHtml}</div>
+                                        <div class="tip">${card.tip}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Flashcards de comparação
+            comparisonData.forEach(comp => {
+                let compGridHtml = `
+                    <div class="comparison-grid">
+                        ${comp.comparisons.map(c => `
+                            <div class="comp-item">
+                                <strong>${c.term}</strong>
+                                <div class="comp-desc">${c.desc}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                let compExamplesHtml = comp.examples.map(ex => `
+                    <div class="example-item">
+                        <div class="example-text">
+                            <span class="example-en">${ex.en}</span>
+                            <span class="example-pt">→ ${ex.pt}</span>
+                        </div>
+                        <div class="audio-row">
+                            <button class="audio-btn" data-phrase="${ex.en}" data-accent="us">🇺🇸 US</button>
+                            <button class="audio-btn" data-phrase="${ex.en}" data-accent="uk">🇬🇧 UK</button>
+                        </div>
+                    </div>
+                `).join('');
+
+                html += `
+                    <div class="flashcard comparison" onclick="revealContent(this)">
+                        <div class="flashcard-header"><span class="emoji">${comp.title.split(' ')[0]}</span> ${comp.title}</div>
+                        <div class="content">
+                            <div class="question">${comp.question}</div>
+                            <div class="content">
+                                ${compGridHtml}
+                                <div class="examples"><p><strong>Exemplos:</strong></p>${compExamplesHtml}</div>
+                                <div class="tip">${comp.tip}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Seções de prática
+            practiceSections.forEach((section) => {
+                let practiceItemsHtml = section.items.map((item) => {
+                    let optionsHtml = item.options.map(opt => 
+                        `<li onclick="checkAnswer(this, '${opt.replace(/'/g, "\\'")}')">${opt}</li>`
+                    ).join('');
+                    
+                    let extraContent = '';
+                    if (item.isShadowing) {
+                        extraContent = `
+                            <div class="shadowing-text">🎤 Repita em voz alta: <strong>"${item.options[0]}"</strong></div>
+                            <div class="audio-row">
+                                <button class="audio-btn" data-phrase="${item.options[0]}" data-accent="us">🇺🇸 US</button>
+                                <button class="audio-btn" data-phrase="${item.options[0]}" data-accent="uk">🇬🇧 UK</button>
+                            </div>
+                        `;
+                    }
+                    
+                    return `
+                        <div class="practice-item">
+                            <div class="practice-question">${item.q}</div>
+                            ${extraContent}
+                            <ul class="quiz-options">${optionsHtml}</ul>
+                            <div class="practice-answer">✅ <strong>${item.answer}</strong></div>
+                        </div>
+                    `;
+                }).join('');
+
+                html += `
+                    <div class="flashcard practice" onclick="revealContent(this)">
+                        <div class="flashcard-header"><span class="emoji">📝</span> ${section.title}</div>
+                        <div class="content">
+                            <div class="question">${section.title}</div>
+                            <div class="content">
+                                <div class="practice-content">${practiceItemsHtml}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // ===== FUNÇÕES DE INTERAÇÃO =====
+        function revealContent(card) {
+            if (event && event.target && event.target.closest('.audio-btn')) return;
+            const contents = card.querySelectorAll('.content');
+            let foundActive = false;
+            contents.forEach(content => {
+                if (!foundActive && !content.classList.contains('active')) {
+                    content.classList.add('active');
+                    foundActive = true;
+                } else if (foundActive) {
+                    content.classList.remove('active');
+                }
+            });
+            if (!foundActive) {
+                contents.forEach(content => content.classList.remove('active'));
+                if (!card.classList.contains('practice')) {
+                    if (contents[0]) contents[0].classList.add('active');
+                }
+            }
+        }
+
+        function checkAnswer(element, correctAnswer) {
+            const selected = element.textContent.trim();
+            const isCorrect = selected === correctAnswer;
+            const parent = element.parentElement;
+            const options = parent.querySelectorAll('li');
+            options.forEach(opt => opt.classList.remove('correct', 'incorrect'));
+            if (isCorrect) {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+                options.forEach(opt => {
+                    if (opt.textContent.trim() === correctAnswer) opt.classList.add('correct');
+                });
+            }
+            const answerDiv = parent.nextElementSibling;
+            if (answerDiv && answerDiv.classList.contains('practice-answer')) {
+                answerDiv.classList.add('active');
+            }
+            event.stopPropagation();
+        }
+
+        function filterCards(category) {
+            const cards = document.querySelectorAll('.flashcard');
+            cards.forEach(card => {
+                if (category === 'all') {
+                    card.classList.remove('hidden');
+                } else if (card.classList.contains(category)) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        // ===== ÁUDIO =====
+        document.addEventListener('click', function(e) {
+            const btn = e.target.closest('.audio-btn');
+            if (!btn) return;
+            e.stopPropagation();
+            const phrase = btn.dataset.phrase;
+            const accent = btn.dataset.accent;
+            if (!phrase) return;
+            if (window.speechSynthesis) window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(phrase);
+            utterance.lang = accent === 'uk' ? 'en-GB' : 'en-US';
+            utterance.rate = 0.9;
+            utterance.pitch = 1.0;
+            const voices = window.speechSynthesis.getVoices();
+            if (voices.length > 0) {
+                let selectedVoice = voices.find(v => v.lang.startsWith(accent === 'uk' ? 'en-GB' : 'en-US'));
+                if (selectedVoice) utterance.voice = selectedVoice;
+            }
+            btn.classList.add('playing');
+            utterance.onend = () => btn.classList.remove('playing');
+            utterance.onerror = () => btn.classList.remove('playing');
+            window.speechSynthesis.speak(utterance);
+        });
+
+        // ===== INICIALIZAÇÃO =====
+        document.addEventListener('DOMContentLoaded', () => {
+            renderFlashcards();
+            if (window.speechSynthesis) {
+                window.speechSynthesis.getVoices();
+                window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+            }
+            const firstCard = document.querySelector('.flashcard');
+            if (firstCard) {
+                const firstContent = firstCard.querySelector('.content');
+                if (firstContent) firstContent.classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>
